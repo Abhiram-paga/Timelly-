@@ -1,0 +1,12 @@
+.next
+node_modules
+.env
+.env.local
+*.sqlite
+*.db
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+public/uploads/*
+!public/uploads/.gitkeep
+
