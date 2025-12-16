@@ -138,9 +138,8 @@ export default function TeacherPage() {
         }
     }
 
-    async function sendMessage(e: React.FormEvent) {
-        e.preventDefault();
-        if (!selectedThreadId || !chatMessage) return;
+    async function sendMessage() {
+        if (!selectedThreadId || !chatMessage.trim()) return;
         const data = await fetchJson("/api/timelly/chat/messages", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
@@ -149,7 +148,7 @@ export default function TeacherPage() {
         setMessage(data.message || (data.success ? "Message sent" : "Failed"));
         if (data.success) {
             setChatMessage("");
-            loadMessages(selectedThreadId);
+            await loadMessages(selectedThreadId);
         }
     }
 
@@ -258,7 +257,7 @@ export default function TeacherPage() {
                 <div className="field">
                     <label>New message</label>
                     <textarea value={chatMessage} onChange={(e) => setChatMessage(e.target.value)} />
-                    <button className="btn" type="button" onClick={sendMessage} style={{ marginTop: 6 }}>Send</button>
+                    <button className="btn" type="button" onClick={async () => { await sendMessage(); }} style={{ marginTop: 6 }}>Send</button>
                 </div>
                 <ul className="muted">
                     {Array.isArray(messages) &&

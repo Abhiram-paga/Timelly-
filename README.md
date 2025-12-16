@@ -371,6 +371,8 @@ The project is fully written in TypeScript for type safety and better developer 
 - Enable HTTPS
 - Set secure cookie flags in production
 
+See [PRODUCTION.md](PRODUCTION.md) for detailed deployment steps.
+
 ## License
 
 Private project - All rights reserved.

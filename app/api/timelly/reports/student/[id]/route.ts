@@ -37,41 +37,47 @@ export async function GET(
   });
 
   // Create PDF with explicit font handling to avoid font file errors
-  const doc = new PDFDocument({
-    size: "A4",
-    margins: { top: 50, bottom: 50, left: 50, right: 50 }
-  });
-  const chunks: Buffer[] = [];
-  doc.on("data", (chunk: Buffer) => chunks.push(chunk));
+  let pdfBuffer: Buffer;
+  try {
+    const doc = new PDFDocument({
+      size: "A4",
+      margins: { top: 50, bottom: 50, left: 50, right: 50 }
+    });
+    const chunks: Buffer[] = [];
+    doc.on("data", (chunk: Buffer) => chunks.push(chunk));
 
-  // Use built-in fonts (Helvetica is default, but we can specify explicitly)
-  doc.font("Helvetica");
-  doc.fontSize(18).text("Timelly - Student Report", { align: "center" });
-  doc.moveDown();
-  doc.fontSize(12).text(`School: ${student.tenant.name}`);
-  doc.text(`Student: ${student.firstName} ${student.lastName || ""}`.trim());
-  doc.text(`Class: ${student.class.name}${student.class.section ? ` - ${student.class.section}` : ""}`);
-  doc.moveDown();
+    // Use built-in fonts (Helvetica is default, but we can specify explicitly)
+    doc.font("Helvetica");
+    doc.fontSize(18).text("Timelly - Student Report", { align: "center" });
+    doc.moveDown();
+    doc.fontSize(12).text(`School: ${student.tenant.name}`);
+    doc.text(`Student: ${student.firstName} ${student.lastName || ""}`.trim());
+    doc.text(`Class: ${student.class.name}${student.class.section ? ` - ${student.class.section}` : ""}`);
+    doc.moveDown();
 
-  const present = attendance.filter((a) => a.status === "PRESENT").length;
-  const absent = attendance.filter((a) => a.status === "ABSENT").length;
-  doc.fontSize(14).text("Attendance Summary");
-  doc.fontSize(12).text(`Present: ${present}`);
-  doc.text(`Absent: ${absent}`);
-  doc.moveDown();
+    const present = attendance.filter((a) => a.status === "PRESENT").length;
+    const absent = attendance.filter((a) => a.status === "ABSENT").length;
+    doc.fontSize(14).text("Attendance Summary");
+    doc.fontSize(12).text(`Present: ${present}`);
+    doc.text(`Absent: ${absent}`);
+    doc.moveDown();
 
-  doc.fontSize(14).text("Marks Summary");
-  marks.forEach((m) => {
-    doc.fontSize(12).text(`${m.subject}: ${m.score}/${m.total}`);
-  });
+    doc.fontSize(14).text("Marks Summary");
+    marks.forEach((m) => {
+      doc.fontSize(12).text(`${m.subject}: ${m.score}/${m.total}`);
+    });
 
-  doc.end();
-  await new Promise<void>((resolve) => {
-    doc.on("end", () => resolve());
-  });
-  const pdfBuffer = Buffer.concat(chunks);
+    doc.end();
+    await new Promise<void>((resolve) => {
+      doc.on("end", () => resolve());
+    });
+    pdfBuffer = Buffer.concat(chunks);
+  } catch (error) {
+    console.error("PDF generation error", error);
+    return NextResponse.json({ success: false, message: "Failed to generate PDF" }, { status: 500 });
+  }
 
-  return new NextResponse(pdfBuffer, {
+  return new NextResponse(new Uint8Array(pdfBuffer), {
     status: 200,
     headers: {
       "Content-Type": "application/pdf",

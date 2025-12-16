@@ -10,8 +10,8 @@ export async function GET() {
     return NextResponse.json({ success: false, message: "Forbidden" }, { status: 403 });
   }
 
-  let where = {};
-  let scope = {};
+  let where: any = {};
+  let scope: any = {};
 
   // Superadmin can read all tenants; everyone else remains tenant-scoped.
   if (user.role === "superadmin") {

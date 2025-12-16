@@ -1,5 +1,5 @@
 // In-memory OTP store with expiry logic (no Redis required for low-end laptops)
-// OTP expiry: 10 minutes (increased from 5 minutes for better UX)
+// OTP expiry: 15 minutes (increased from 10 minutes for better UX)
 
 interface OtpEntry {
   code: string;
@@ -8,7 +8,7 @@ interface OtpEntry {
 }
 
 const store = new Map<string, OtpEntry>();
-const EXPIRY_MS = 10 * 60 * 1000; // 10 minutes
+const EXPIRY_MS = 15 * 60 * 1000; // 15 minutes
 const MAX_ATTEMPTS = 5;
 
 export function sendOtp(phone: string): { expiresAt: number } {

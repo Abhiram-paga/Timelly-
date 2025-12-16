@@ -35,7 +35,7 @@ export async function POST(req) {
 
   try {
     const contentType = req.headers.get("content-type") || "";
-    let payload = {};
+    let payload: any = {};
     let file = null;
 
     if (contentType.includes("multipart/form-data")) {
